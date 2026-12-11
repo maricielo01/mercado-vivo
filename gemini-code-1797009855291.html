@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado Vivo - Compras y Presupuesto</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- PANTALLA INICIAL: INICIAR SESIÓN / CREAR CUENTA -->
+    <div id="pantalla-acceso">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h1>Mercado Vivo</h1>
+                <p>Tu asistente personalizado de compras y presupuesto</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tab-login" onclick="alternarAuth('login')">
+                    Iniciar Sesión
+                </button>
+                <button type="button" class="auth-tab" id="tab-registro" onclick="alternarAuth('registro')">
+                    Crear Cuenta
+                </button>
+            </div>
+
+            <form id="form-login" class="auth-form active" onsubmit="iniciarSesion(event)">
+                <div class="auth-field">
+                    <label for="login-gmail">Gmail:</label>
+                    <input type="email" id="login-gmail" placeholder="ejemplo@gmail.com" required>
+                </div>
+                <div class="auth-field">
+                    <label for="login-pass">Contraseña:</label>
+                    <input type="password" id="login-pass" placeholder="Ingresa tu contraseña" required>
+                </div>
+                <button type="submit" class="btn-primary">Entrar a Mercado Vivo</button>
+            </form>
+
+            <form id="form-registro" class="auth-form" onsubmit="crearCuenta(event)">
+                <div class="auth-field">
+                    <label for="reg-nombre">Nombre:</label>
+                    <input type="text" id="reg-nombre" placeholder="Ej. Daniela" required>
+                </div>
+                <div class="auth-field">
+                    <label for="reg-apellido">Apellido:</label>
+                    <input type="text" id="reg-apellido" placeholder="Ej. Melo" required>
+                </div>
+                <div class="auth-field">
+                    <label for="reg-gmail">Gmail:</label>
+                    <input type="email" id="reg-gmail" placeholder="ejemplo@gmail.com" required>
+                </div>
+                <div class="auth-field">
+                    <label for="reg-pass">Contraseña:</label>
+                    <input type="password" id="reg-pass" placeholder="Crea una contraseña" required>
+                </div>
+                <button type="submit" class="btn-primary">Registrarme y Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="aplicacion-principal">
+        <header>
+            <h1>Mercado Vivo</h1>
+            <div class="header-right">
+                <div class="header-status" id="resumen-superior">
+                    Presupuesto activo: S/ 150.00 | Tiendas: Metro, Plaza Vea
+                </div>
+                <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <div class="app-container">
+            <aside class="sidebar">
+                <button class="nav-btn active" onclick="cambiarVista('vista-inicio', this)">
+                    <span>&#8962; Inicio / Tablero</span>
+                </button>
+                <button class="nav-btn" onclick="cambiarVista('vista-personalizar', this)">
+                    <span>&#9881; Personalizar</span>
+                </button>
+                <button class="nav-btn" id="btn-nav-pagar" onclick="abrirVistaPago(this)">
+                    <span>&#128179; Canasta y Pagar</span>
+                    <span class="badge-cart" id="contador-carrito">2</span>
+                </button>
+                <button class="nav-btn" id="btn-nav-rastreo" onclick="cambiarVista('vista-rastreo', this)">
+                    <span>&#128666; Estado de envío / Rastreo</span>
+                </button>
+                <button class="nav-btn" onclick="cambiarVista('vista-cuenta', this)">
+                    <span>&#128100; Cuenta (<span id="nav-nombre-usuario">Usuario</span>)</span>
+                </button>
+
+                <div class="sidebar-box">
+                    <h3>Buscar y Filtrar</h3>
+                    <input type="text" id="buscador" placeholder="Ej. Manzana, leche, jamón..." onkeyup="filtrarProductos()">
+                    <select id="filtro-tienda" onchange="filtrarProductos()">
+                        <option value="TODAS">Todas las tiendas</option>
+                        <option value="Metro">Metro</option>
+                        <option value="Wong">Wong</option>
+                        <option value="Plaza Vea">Plaza Vea</option>
+                    </select>
+                </div>
+
+                <div class="sidebar-box">
+                    <h3>Tu Presupuesto</h3>
+                    <p style="font-size: 15px; margin-bottom: 5px;">Límite configurado:</p>
+                    <p style="font-size: 22px; font-weight: bold;" id="sidebar-presupuesto">S/ 150.00</p>
+                    <p style="font-size: 13px; margin-top: 6px;">Modificar en la pestaña <b>Personalizar</b>.</p>
+                </div>
+            </aside>
+
+            <main class="content">
+                <!-- INICIO / TABLERO -->
+                <section id="vista-inicio" class="view-section active">
+                    <h2 class="section-title">Hola, <span id="saludo-usuario">Usuario</span> — Tu Tablero</h2>
+                    
+                    <div class="card-arena">
+                        <div class="section-toolbar">
+                            <h3 style="margin-bottom: 0;">Canasta Sugerida (<span id="texto-presupuesto-inicio">S/ 150.00</span>)</h3>
+                            <button class="btn-primary btn-sm-action" onclick="abrirVistaPago(document.getElementById('btn-nav-pagar'))">
+                                Ir a Pagar (3 Pasos) &rarr;
+                            </button>
+                        </div>
+                        <p style="margin-bottom: 15px;">Agrega productos y completa tu compra en 3 pasos:</p>
+                        <div class="product-grid" id="contenedor-productos"></div>
+                    </div>
+                </section>
+
+                <!-- PERSONALIZAR -->
+                <section id="vista-personalizar" class="view-section">
+                    <h2 class="section-title">Personalizar</h2>
+
+                    <div class="card-arena">
+                        <h3>Tiendas (Favoritas)</h3>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="chk-tienda" value="Metro" checked> Metro
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="chk-tienda" value="Wong"> Wong
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="chk-tienda" value="Plaza Vea" checked> Plaza Vea
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card-arena">
+                        <h3>Productos Favoritos</h3>
+                        <div class="categories-grid">
+                            <div class="category-col">
+                                <label><input type="checkbox" class="chk-cat" value="Frutas" checked> Frutas</label>
+                                <ul>
+                                    <li>• Plátano de seda</li>
+                                    <li>• Manzana Israel</li>
+                                    <li>• Mandarina</li>
+                                </ul>
+                            </div>
+
+                            <div class="category-col">
+                                <label><input type="checkbox" class="chk-cat" value="Bebidas" checked> Bebidas</label>
+                                <ul>
+                                    <li>• Agua mineral 2.5L</li>
+                                    <li>• Jugo de naranja</li>
+                                    <li>• Yogurt natural</li>
+                                </ul>
+                            </div>
+
+                            <div class="category-col">
+                                <label><input type="checkbox" class="chk-cat" value="Verduras" checked> Verduras</label>
+                                <ul>
+                                    <li>• Papa amarilla</li>
+                                    <li>• Tomate italiano</li>
+                                    <li>• Espinaca</li>
+                                </ul>
+                            </div>
+
+                            <div class="category-col">
+                                <label><input type="checkbox" class="chk-cat" value="Embutidos"> Embutidos</label>
+                                <ul>
+                                    <li>• Jamón inglés</li>
+                                    <li>• Queso edam</li>
+                                    <li>• Hot dog de pollo</li>
+                                </ul>
+                            </div>
+
+                            <div class="category-col">
+                                <label><input type="checkbox" class="chk-cat" value="Otros"> Otros</label>
+                                <ul>
+                                    <li>• Arroz extra 5kg</li>
+                                    <li>• Aceite vegetal</li>
+                                    <li>• Pan de molde</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-arena">
+                        <h3>Presupuesto</h3>
+                        <div class="budget-row">
+                            <label for="input-presupuesto" style="font-size: 18px;">Escribir presupuesto (S/):</label>
+                            <input type="number" id="input-presupuesto" class="budget-input" value="150" min="10" step="5">
+                            <button class="btn-primary" onclick="guardarPersonalizacion()">Guardar Preferencias</button>
+                        </div>
+                        <p id="mensaje-guardado" class="save-msg">
+                            ✓ Preferencias actualizadas. Revisa tu Tablero para ver los productos ajustados.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- PAGO EN 3 PASOS -->
+                <section id="vista-pago" class="view-section">
+                    <h2 class="section-title">Finalizar Compra — Pago en 3 Pasos</h2>
+
+                    <div class="wizard-steps">
+                        <div class="wizard-step active" id="ind-paso-1">Paso 1: Revisar Canasta</div>
+                        <div class="wizard-step" id="ind-paso-2">Paso 2: Método de Pago</div>
+                        <div class="wizard-step" id="ind-paso-3">Paso 3: Confirmación</div>
+                    </div>
+
+                    <div id="panel-paso-1" class="pago-panel active card-arena">
+                        <h3>Paso 1: Resumen de tu Canasta</h3>
+                        <table class="cart-table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Tienda</th>
+                                    <th>Precio</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-carrito-body"></tbody>
+                        </table>
+
+                        <div class="summary-box">
+                            <p style="font-size: 18px;"><b>Total a pagar:</b> <span id="pago-total-paso1">S/ 0.00</span></p>
+                            <p style="font-size: 15px; margin-top: 4px;" id="estado-presupuesto-pago"></p>
+                        </div>
+
+                        <div class="wizard-actions">
+                            <button class="btn-secondary" onclick="cambiarVista('vista-inicio', document.querySelectorAll('.nav-btn')[0])">
+                                &larr; Seguir Agregando
+                            </button>
+                            <button class="btn-primary" onclick="irPasoPago(2)">
+                                Continuar al Paso 2 (Pago) &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="panel-paso-2" class="pago-panel card-arena">
+                        <h3>Paso 2: Selecciona tu Método de Pago</h3>
+                        
+                        <div class="payment-methods">
+                            <div class="method-card selected" id="card-metodo-efectivo" onclick="seleccionarMetodo('Efectivo')">
+                                <p class="method-title">&#128181; Efectivo</p>
+                                <small>Pago contra entrega</small>
+                            </div>
+                            <div class="method-card" id="card-metodo-credito" onclick="seleccionarMetodo('Tarjeta de Crédito')">
+                                <p class="method-title">&#128179; Crédito</p>
+                                <small>Visa / Mastercard / Amex</small>
+                            </div>
+                            <div class="method-card" id="card-metodo-debito" onclick="seleccionarMetodo('Tarjeta de Débito')">
+                                <p class="method-title">&#127974; Débito</p>
+                                <small>Pago directo con tarjeta</small>
+                            </div>
+                        </div>
+
+                        <div class="method-details-box" id="detalle-metodo-pago"></div>
+
+                        <div class="wizard-actions">
+                            <button class="btn-secondary" onclick="irPasoPago(1)">
+                                &larr; Volver al Paso 1
+                            </button>
+                            <button class="btn-primary" onclick="irPasoPago(3)">
+                                Continuar al Paso 3 (Revisar) &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="panel-paso-3" class="pago-panel card-arena">
+                        <h3>Paso 3: Confirmar y Realizar Pedido</h3>
+                        
+                        <div class="confirm-box">
+                            <p><b>Cliente:</b> <span id="conf-cliente"></span></p>
+                            <p><b>Cantidad de productos:</b> <span id="conf-items"></span></p>
+                            <p><b>Método de pago elegido:</b> <span id="conf-metodo" style="text-decoration: underline;"></span></p>
+                            <p class="confirm-total">
+                                <b>Monto Total Final:</b> <span id="conf-total"></span>
+                            </p>
+                        </div>
+
+                        <div class="wizard-actions">
+                            <button class="btn-secondary" onclick="irPasoPago(2)">
+                                &larr; Cambiar Método de Pago
+                            </button>
+                            <button class="btn-primary" onclick="confirmarPedidoFinal()">
+                                &#10003; Confirmar Compra Ahora
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RASTREO -->
+                <section id="vista-rastreo" class="view-section">
+                    <h2 class="section-title">Rastreo y Seguimiento del Pedido</h2>
+                    <div class="card-arena">
+                        <h3 id="rastreo-titulo">Pedido #MV-2026-894 (Plaza Vea)</h3>
+                        <p><b>Estado actual:</b> <span id="rastreo-estado">En camino hacia tu domicilio.</span></p>
+                        <p><b>Método de pago:</b> <span id="rastreo-metodo">Tarjeta de Débito</span></p>
+                        <p><b>Total de compra:</b> <span id="rastreo-total">S/ 11.80</span></p>
+
+                        <div class="tracking-steps">
+                            <div class="step completed">1. Pedido Confirmado<br><small>Ahora</small></div>
+                            <div class="step completed">2. Preparando Canasta<br><small>En tienda</small></div>
+                            <div class="step" id="step-ruta">3. En Ruta de Entrega<br><small>Próximamente</small></div>
+                            <div class="step">4. Entregado<br><small>Est. 35 min</small></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CUENTA -->
+                <section id="vista-cuenta" class="view-section">
+                    <h2 class="section-title">Cuenta de Usuario</h2>
+                    <div class="card-arena">
+                        <h3>Datos Personales</h3>
+                        <form class="account-form" onsubmit="event.preventDefault(); actualizarPerfil();">
+                            <div class="form-field">
+                                <label>NOMBRE:</label>
+                                <input type="text" id="cuenta-nombre" required>
+                            </div>
+                            <div class="form-field">
+                                <label>APELLIDO:</label>
+                                <input type="text" id="cuenta-apellido" required>
+                            </div>
+                            <div class="form-field">
+                                <label>CONTRASEÑA:</label>
+                                <input type="password" id="cuenta-pass" required>
+                            </div>
+                            <div class="form-field">
+                                <label>GMAIL:</label>
+                                <input type="email" id="cuenta-gmail" required>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn-primary">Actualizar Cuenta</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
